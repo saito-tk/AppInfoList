@@ -6,6 +6,7 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -13,6 +14,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -107,6 +110,10 @@ fun AppDetailScreen(
 
 @Composable
 fun AppDetailContent(app: AppInfo) {
+    var permissionsExpanded by remember { mutableStateOf(false) }
+    var activitiesExpanded by remember { mutableStateOf(false) }
+    var servicesExpanded by remember { mutableStateOf(false) }
+    
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -144,7 +151,11 @@ fun AppDetailContent(app: AppInfo) {
         
         // Permissions
         if (app.permissions.isNotEmpty()) {
-            InfoCard("権限 (${app.permissions.size})") {
+            ExpandableInfoCard(
+                title = "権限 (${app.permissions.size})",
+                isExpanded = permissionsExpanded,
+                onToggle = { permissionsExpanded = !permissionsExpanded }
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -165,7 +176,11 @@ fun AppDetailContent(app: AppInfo) {
         
         // Activities
         if (app.activities.isNotEmpty()) {
-            InfoCard("アクティビティ (${app.activities.size})") {
+            ExpandableInfoCard(
+                title = "アクティビティ (${app.activities.size})",
+                isExpanded = activitiesExpanded,
+                onToggle = { activitiesExpanded = !activitiesExpanded }
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -186,7 +201,11 @@ fun AppDetailContent(app: AppInfo) {
         
         // Services
         if (app.services.isNotEmpty()) {
-            InfoCard("サービス (${app.services.size})") {
+            ExpandableInfoCard(
+                title = "サービス (${app.services.size})",
+                isExpanded = servicesExpanded,
+                onToggle = { servicesExpanded = !servicesExpanded }
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -273,6 +292,56 @@ fun InfoCard(
                 modifier = Modifier.padding(bottom = 12.dp)
             )
             content()
+        }
+    }
+}
+
+@Composable
+fun ExpandableInfoCard(
+    title: String,
+    isExpanded: Boolean,
+    onToggle: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            // Header with click handling
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onToggle() }
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = title,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Icon(
+                    imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    contentDescription = if (isExpanded) "折りたたむ" else "展開する",
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+            
+            // Expandable content
+            if (isExpanded) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                ) {
+                    content()
+                }
+            }
         }
     }
 }
