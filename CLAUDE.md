@@ -16,6 +16,10 @@ This is an Android application called "AppInfoList" built with Kotlin and Jetpac
 - **Kotlin Version**: 2.2.21
 - **Compose BOM**: 2025.12.00
 
+### App Details
+- **AppInfoList**: 端末にインストールされている全アプリの情報を閲覧できるアプリ
+- **Detail**: topの一覧ではアイコン、アプリ名、パッケージ名、versionName(versionCode)が項目で閲覧できる
+
 ### Project Structure
 
 - `app/src/main/java/com/saitotk/appinfolist/` - Main application code
