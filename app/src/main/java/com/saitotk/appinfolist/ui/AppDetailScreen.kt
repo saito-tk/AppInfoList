@@ -6,6 +6,7 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -144,13 +145,20 @@ fun AppDetailContent(app: AppInfo) {
         // Permissions
         if (app.permissions.isNotEmpty()) {
             InfoCard("権限 (${app.permissions.size})") {
-                app.permissions.forEach { permission ->
-                    Text(
-                        text = permission,
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                        modifier = Modifier.padding(vertical = 2.dp)
-                    )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                ) {
+                    app.permissions.forEach { permission ->
+                        Text(
+                            text = permission,
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                            modifier = Modifier.padding(vertical = 2.dp),
+                            maxLines = 1
+                        )
+                    }
                 }
             }
         }
@@ -158,15 +166,20 @@ fun AppDetailContent(app: AppInfo) {
         // Activities
         if (app.activities.isNotEmpty()) {
             InfoCard("アクティビティ (${app.activities.size})") {
-                app.activities.forEach { activity ->
-                    Text(
-                        text = activity,
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                        modifier = Modifier.padding(vertical = 2.dp),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                ) {
+                    app.activities.forEach { activity ->
+                        Text(
+                            text = activity,
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                            modifier = Modifier.padding(vertical = 2.dp),
+                            maxLines = 1
+                        )
+                    }
                 }
             }
         }
@@ -174,15 +187,20 @@ fun AppDetailContent(app: AppInfo) {
         // Services
         if (app.services.isNotEmpty()) {
             InfoCard("サービス (${app.services.size})") {
-                app.services.forEach { service ->
-                    Text(
-                        text = service,
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                        modifier = Modifier.padding(vertical = 2.dp),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                ) {
+                    app.services.forEach { service ->
+                        Text(
+                            text = service,
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                            modifier = Modifier.padding(vertical = 2.dp),
+                            maxLines = 1
+                        )
+                    }
                 }
             }
         }
@@ -265,21 +283,24 @@ fun InfoRow(label: String, value: String) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Top
     ) {
         Text(
             text = label,
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.widthIn(min = 120.dp)
         )
+        Spacer(modifier = Modifier.width(16.dp))
         Text(
             text = value,
             fontSize = 14.sp,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-            modifier = Modifier.weight(1f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            modifier = Modifier
+                .weight(1f)
+                .horizontalScroll(rememberScrollState()),
+            maxLines = 1
         )
     }
 }
