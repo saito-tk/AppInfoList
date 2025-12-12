@@ -15,6 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -130,14 +132,18 @@ fun SearchSection(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = onSearchQueryChange,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics {
+                        contentDescription = "Search apps"
+                    },
                 placeholder = { 
                     Text("検索...")
                 },
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Search,
-                        contentDescription = "検索"
+                        contentDescription = "Search apps"
                     )
                 },
                 trailingIcon = {
@@ -145,7 +151,7 @@ fun SearchSection(
                         IconButton(onClick = onClearSearch) {
                             Icon(
                                 imageVector = Icons.Default.Clear,
-                                contentDescription = "クリア"
+                                contentDescription = "Clear search"
                             )
                         }
                     }
@@ -166,7 +172,10 @@ fun SearchSection(
             ) {
                 Switch(
                     checked = hideSystemApps,
-                    onCheckedChange = { onToggleSystemFilter() }
+                    onCheckedChange = { onToggleSystemFilter() },
+                    modifier = Modifier.semantics {
+                        contentDescription = "Toggle system apps visibility"
+                    }
                 )
                 Text(
                     text = "システムアプリを非表示",
