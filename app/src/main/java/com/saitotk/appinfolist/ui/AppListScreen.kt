@@ -31,6 +31,7 @@ fun AppListScreen(
     val appList by viewModel.appList.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
+    val hideSystemApps by viewModel.hideSystemApps.collectAsState()
 
     Scaffold(
         topBar = {
@@ -62,8 +63,10 @@ fun AppListScreen(
                     item {
                         SearchSection(
                             searchQuery = searchQuery,
+                            hideSystemApps = hideSystemApps,
                             onSearchQueryChange = viewModel::updateSearchQuery,
-                            onClearSearch = viewModel::clearSearch
+                            onClearSearch = viewModel::clearSearch,
+                            onToggleSystemFilter = { viewModel.toggleSystemAppFilter() }
                         )
                     }
                     items(appList) { app ->
@@ -86,8 +89,10 @@ fun AppListScreen(
 @Composable
 fun SearchSection(
     searchQuery: String,
+    hideSystemApps: Boolean,
     onSearchQueryChange: (String) -> Unit,
-    onClearSearch: () -> Unit
+    onClearSearch: () -> Unit,
+    onToggleSystemFilter: () -> Unit
 ) {
     Card(
         modifier = Modifier
@@ -141,9 +146,31 @@ fun SearchSection(
                 )
             )
             
+            // システムアプリフィルター
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Switch(
+                    checked = hideSystemApps,
+                    onCheckedChange = { onToggleSystemFilter() }
+                )
+                Text(
+                    text = "システムアプリを非表示",
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(start = 12.dp)
+                )
+            }
+            
             if (searchQuery.isNotEmpty()) {
                 Text(
-                    text = "検索中: \"$searchQuery\"",
+                    text = buildString {
+                        if (searchQuery.isNotEmpty()) {
+                            append("検索中: \"$searchQuery\"")
+                        }
+                    },
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp)

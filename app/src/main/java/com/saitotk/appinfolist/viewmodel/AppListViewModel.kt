@@ -21,7 +21,7 @@ class AppListViewModel(application: Application) : AndroidViewModel(application)
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery
     
-    private val _hideSystemApps = MutableStateFlow(false)
+    private val _hideSystemApps = MutableStateFlow(true)
     val hideSystemApps: StateFlow<Boolean> = _hideSystemApps
     
     private val _isLoading = MutableStateFlow(false)
@@ -29,13 +29,18 @@ class AppListViewModel(application: Application) : AndroidViewModel(application)
     
     init {
         loadApps()
-        observeSearchQuery()
+        observeFilters()
     }
     
-    private fun observeSearchQuery() {
+    private fun observeFilters() {
         viewModelScope.launch {
             _searchQuery.collect { query ->
-                filterApps(query)
+                filterApps(query, _hideSystemApps.value)
+            }
+        }
+        viewModelScope.launch {
+            _hideSystemApps.collect { hideSystem ->
+                filterApps(_searchQuery.value, hideSystem)
             }
         }
     }
@@ -46,7 +51,7 @@ class AppListViewModel(application: Application) : AndroidViewModel(application)
             try {
                 val apps = repository.getInstalledApps()
                 _allApps.value = apps
-                filterApps(_searchQuery.value)
+                filterApps(_searchQuery.value, _hideSystemApps.value)
             } catch (e: Exception) {
                 _allApps.value = emptyList()
                 _appList.value = emptyList()
@@ -56,15 +61,22 @@ class AppListViewModel(application: Application) : AndroidViewModel(application)
         }
     }
     
-    private fun filterApps(query: String) {
-        val filteredApps = if (query.isBlank()) {
-            _allApps.value
-        } else {
-            _allApps.value.filter { app ->
+    private fun filterApps(query: String, hideSystemApps: Boolean) {
+        var filteredApps = _allApps.value
+        
+        // システムアプリを除外
+        if (hideSystemApps) {
+            filteredApps = filteredApps.filter { !it.isSystemApp }
+        }
+        
+        // 検索クエリでフィルタリング
+        if (query.isNotBlank()) {
+            filteredApps = filteredApps.filter { app ->
                 app.appName.contains(query, ignoreCase = true) ||
                 app.packageName.contains(query, ignoreCase = true)
             }
         }
+        
         _appList.value = filteredApps
     }
     
@@ -74,6 +86,10 @@ class AppListViewModel(application: Application) : AndroidViewModel(application)
     
     fun clearSearch() {
         _searchQuery.value = ""
+    }
+    
+    fun toggleSystemAppFilter() {
+        _hideSystemApps.value = !_hideSystemApps.value
     }
     
     fun refreshApps() {
