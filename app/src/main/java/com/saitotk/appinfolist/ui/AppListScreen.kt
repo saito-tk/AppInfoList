@@ -22,6 +22,7 @@ import com.saitotk.appinfolist.viewmodel.AppListViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppListScreen(
+    onAppClick: (String) -> Unit,
     viewModel: AppListViewModel = viewModel()
 ) {
     val appList by viewModel.appList.collectAsState()
@@ -55,7 +56,10 @@ fun AppListScreen(
                     contentPadding = PaddingValues(vertical = 8.dp)
                 ) {
                     items(appList) { app ->
-                        AppListItem(app = app)
+                        AppListItem(
+                            app = app,
+                            onClick = { onAppClick(app.packageName) }
+                        )
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),
                             thickness = 0.5.dp,
@@ -69,12 +73,16 @@ fun AppListScreen(
 }
 
 @Composable
-fun AppListItem(app: AppInfo) {
+fun AppListItem(
+    app: AppInfo,
+    onClick: () -> Unit
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 4.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        onClick = onClick
     ) {
         Row(
             modifier = Modifier
