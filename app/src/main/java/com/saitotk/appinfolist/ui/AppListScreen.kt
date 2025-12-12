@@ -38,7 +38,7 @@ fun AppListScreen(
             TopAppBar(
                 title = { 
                     Text(
-                        "インストール済みアプリ",
+                        text = "インストール済みアプリ (${appList.size})",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -121,7 +121,7 @@ fun SearchSection(
                 onValueChange = onSearchQueryChange,
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = { 
-                    Text("アプリ名またはパッケージ名で検索...") 
+                    Text("検索...")
                 },
                 leadingIcon = {
                     Icon(
@@ -161,19 +161,6 @@ fun SearchSection(
                     text = "システムアプリを非表示",
                     fontSize = 14.sp,
                     modifier = Modifier.padding(start = 12.dp)
-                )
-            }
-            
-            if (searchQuery.isNotEmpty()) {
-                Text(
-                    text = buildString {
-                        if (searchQuery.isNotEmpty()) {
-                            append("検索中: \"$searchQuery\"")
-                        }
-                    },
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp)
                 )
             }
         }
